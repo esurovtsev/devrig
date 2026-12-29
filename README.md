@@ -15,7 +15,7 @@ No `node_modules`. No custom slash-commands to memorize. Just plain English and 
 *(Requires Python 3.9+ and Git.)*
 
 ```bash
-git clone <your-repo-url> devrig && cd devrig
+git clone https://github.com/esurovtsev/devrig.git && cd devrig
 ./setup
 ```
 

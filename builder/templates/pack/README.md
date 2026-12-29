@@ -1,6 +1,6 @@
 # 🧩 {{PACK_NAME}}
 
-Custom plugin pack for [**devrig**](https://github.com) — works across **OpenCode**, **Claude Code**, and **Codex**.
+Custom plugin pack for [**devrig**](https://github.com/esurovtsev/devrig) — works across **OpenCode**, **Claude Code**, and **Codex**.
 
 ## ⚡ Quickstart
 
