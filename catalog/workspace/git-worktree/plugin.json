@@ -1,0 +1,18 @@
+{
+  "id": "git-worktree",
+  "shelf": "workspace",
+  "name": "Git Worktree Checkouts",
+  "version": "0.2.4",
+  "kind": "skill",
+  "slot": "checkout",
+  "summary": "Prepares and cleans up isolated git worktree checkouts in workspaces/<slug>/<repo> from your local repositories.",
+  "when_to_use": "Load when preparing repository checkouts for a task, checking worktree status, or removing finished task worktrees.",
+  "agents_note": "Prepare task checkouts as linked Git worktrees under `{{WORKSPACES_ROOT}}/<slug>/<repo>/` via the `git-worktree` skill — never switch branches or edit task code directly inside `{{REPOS_ROOT}}/<repo>`. Keep new Git branch names at most 35 characters total and at most 29 characters excluding hyphens (including any ticket key) so CI/CD certificate and ingress limits are never exceeded.",
+  "requirements": [
+    {
+      "name": "Git CLI installed",
+      "check": "git --version >/dev/null 2>&1",
+      "help": "Install Git (for example: brew install git)"
+    }
+  ]
+}

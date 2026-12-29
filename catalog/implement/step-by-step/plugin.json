@@ -1,0 +1,10 @@
+{
+  "id": "step-by-step",
+  "shelf": "implement",
+  "name": "Step-by-Step Guided Implementation",
+  "version": "0.2.3",
+  "kind": "skill",
+  "summary": "Implements changes one reviewable step at a time: brief the step in detail, wait for explicit go-ahead, code and run tests, pause for IDE diff review, and optionally commit locally before briefing the next step.",
+  "when_to_use": "Load whenever starting or continuing code/test implementation for a task.",
+  "agents_note": "Implement tasks strictly one step at a time via the `step-by-step` skill. Even when the developer says 'approve plan and start implementation', NEVER edit repository files until you have presented the detailed Step 1 briefing and received explicit confirmation to start Step 1."
+}

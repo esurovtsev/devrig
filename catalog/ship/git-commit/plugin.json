@@ -1,0 +1,17 @@
+{
+  "id": "git-commit",
+  "shelf": "ship",
+  "name": "Safe Git Commit",
+  "version": "0.1.2",
+  "kind": "skill",
+  "summary": "Creates local Git commits safely on task branches with automatic formatter re-staging, distilled hook failure diagnostics, and clean commit message conventions.",
+  "when_to_use": "Load whenever creating a local Git commit (after an approved implementation step, before opening a PR, or on direct user request).",
+  "agents_note": "Whenever creating a local Git commit, load and follow the `git-commit` skill (`<TICKET>: <Short imperative description>` when a ticket exists; never bypass hooks with `--no-verify` and never push unless asked).",
+  "requirements": [
+    {
+      "name": "Git CLI installed",
+      "check": "git --version >/dev/null 2>&1",
+      "help": "Install Git (for example: brew install git)"
+    }
+  ]
+}

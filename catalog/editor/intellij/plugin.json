@@ -1,0 +1,16 @@
+{
+  "id": "intellij",
+  "shelf": "editor",
+  "name": "IntelliJ IDEA Project Opener",
+  "version": "0.1.2",
+  "kind": "skill",
+  "summary": "Opens task or review repository checkouts as standalone IntelliJ IDEA projects, labeling each window/tab with the task name.",
+  "when_to_use": "Load when offering to open prepared repository checkouts in the IDE or when the developer asks to open projects in IntelliJ IDEA.",
+  "requirements": [
+    {
+      "name": "IntelliJ IDEA installed",
+      "check": "test -n \"${DEVRIG_IDEA_BIN:-}\" || command -v idea >/dev/null 2>&1 || test -d \"/Applications/IntelliJ IDEA.app\" || test -d \"$HOME/Applications/IntelliJ IDEA.app\" || test -d \"/Applications/IntelliJ IDEA CE.app\" || test -d \"$HOME/Applications/IntelliJ IDEA CE.app\"",
+      "help": "Install IntelliJ IDEA or enable Tools -> Create Command-line Launcher (`idea`)"
+    }
+  ]
+}

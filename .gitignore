@@ -1,0 +1,27 @@
+# Local workbench state
+/rig.json
+/AGENTS.md
+/repos.md
+/tasks/
+/topics/
+/reviews/
+/workspaces/
+/opencode-chat.json
+
+# Generated agent files
+/.agents/skills/
+/.claude/skills/
+/.claude/agents/
+/.opencode/agents/
+/.codex/agents/
+/.devrig/support/
+
+# Python, editor, and system files
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+/.idea/
+/.vscode/
+*.iml

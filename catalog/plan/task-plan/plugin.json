@@ -1,0 +1,9 @@
+{
+  "id": "task-plan",
+  "shelf": "plan",
+  "name": "Code-Backed Implementation Plan",
+  "version": "0.2.1",
+  "kind": "skill",
+  "summary": "Explores the prepared repository checkouts, reconciles requirements with actual code and tests, and maintains tasks/<slug>/plan.md (linked from the task README.md).",
+  "when_to_use": "Load when exploring code to design a solution, drafting or revising an implementation plan, or checking existing plan status."
+}

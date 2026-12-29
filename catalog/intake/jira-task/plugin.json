@@ -1,0 +1,22 @@
+{
+  "id": "jira-task",
+  "shelf": "intake",
+  "name": "Jira Task Intake",
+  "version": "0.2.3",
+  "kind": "skill",
+  "summary": "Fetches Jira tickets (description, comments, epic, links) via acli and maintains per-task context in tasks/<slug>/README.md.",
+  "when_to_use": "Load when starting, resuming, or refreshing a task from a Jira ticket key/URL or plain description.",
+  "agents_note": "Use Atlassian CLI (`acli`, prepending `/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin` to `PATH` when running in shell) for all Jira operations.",
+  "requirements": [
+    {
+      "name": "Atlassian CLI (acli) installed",
+      "check": "command -v acli >/dev/null 2>&1",
+      "help": "Install Atlassian CLI (for example: brew install acli)"
+    },
+    {
+      "name": "Atlassian CLI Jira authentication",
+      "check": "acli jira auth status >/dev/null 2>&1",
+      "help": "Authenticate Jira CLI by running: acli jira auth login"
+    }
+  ]
+}

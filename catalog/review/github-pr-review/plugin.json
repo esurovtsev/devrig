@@ -1,0 +1,27 @@
+{
+  "id": "github-pr-review",
+  "shelf": "review",
+  "name": "GitHub Pull Request Review",
+  "version": "0.1.1",
+  "kind": "skill",
+  "summary": "Reviews GitHub PRs locally across rounds by reusing standard task/checkout building blocks, tracking findings in reviews/<slug>/README.md, and preparing human-voice copy-paste comments.",
+  "when_to_use": "Load when starting or continuing a review of a teammate's GitHub Pull Request, re-reviewing new commits, or preparing review comments.",
+  "agents_note": "When reviewing a Pull Request (or re-reviewing after author updates), load the `github-pr-review` skill. Reuse the standard `intake` (`{{TASKS_DIR}}/<slug>/` when a ticket exists) and `workspace` (`{{WORKSPACES_ROOT}}/<slug>/<repo>/`, skipping baseline build unless requested) building blocks, and track review rounds and `Last Reviewed Commit` in `{{REVIEWS_DIR}}/<slug>/README.md`. Never approve, request changes, or post comments on GitHub automatically.",
+  "requirements": [
+    {
+      "name": "Git CLI installed",
+      "check": "git --version >/dev/null 2>&1",
+      "help": "Install Git (for example: brew install git)"
+    },
+    {
+      "name": "GitHub CLI (gh) installed",
+      "check": "command -v gh >/dev/null 2>&1",
+      "help": "Install GitHub CLI (for example: brew install gh)"
+    },
+    {
+      "name": "GitHub CLI authentication",
+      "check": "gh auth status >/dev/null 2>&1",
+      "help": "Authenticate GitHub CLI by running: gh auth login"
+    }
+  ]
+}

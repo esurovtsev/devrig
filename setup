@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/local/sbin:$HOME/.local/bin:$PATH"
+
+if [ ! -x "$ROOT/.venv/bin/python" ]; then
+  echo "Creating local Python virtual environment in .venv/ ..."
+  python3 -m venv "$ROOT/.venv"
+fi
+
+exec "$ROOT/.venv/bin/python" "$ROOT/builder/setup.py" "$@"

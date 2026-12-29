@@ -1,0 +1,27 @@
+{
+  "id": "github-pr-feedback",
+  "shelf": "ship",
+  "name": "GitHub PR Feedback & Iteration",
+  "version": "0.1.5",
+  "kind": "skill",
+  "summary": "Fetches unresolved GitHub PR review threads with direct #discussion links, triages them critically against the local PR checkout, and prepares human-sounding copy-paste replies.",
+  "when_to_use": "Load when checking, discussing, fixing, or preparing replies to review comments on an open pull request.",
+  "agents_note": "When checking or addressing review feedback on an open PR, load the `github-pr-feedback` skill. Always work against an initialized local task context and checkout of the PR's head branch (if missing, ask to initialize the task context and branch checkout via the standard `intake` and `workspace` phases first — never inspect `main` or invent separate code-reading workarounds). By default, prepare replies for manual copy-paste with direct clickable `#discussion_r...` links, preserving the developer's exact voice when they write their own draft.",
+  "requirements": [
+    {
+      "name": "Git CLI installed",
+      "check": "git --version >/dev/null 2>&1",
+      "help": "Install Git (for example: brew install git)"
+    },
+    {
+      "name": "GitHub CLI (gh) installed",
+      "check": "command -v gh >/dev/null 2>&1",
+      "help": "Install GitHub CLI (for example: brew install gh)"
+    },
+    {
+      "name": "GitHub CLI authentication",
+      "check": "gh auth status >/dev/null 2>&1",
+      "help": "Authenticate GitHub CLI by running: gh auth login"
+    }
+  ]
+}

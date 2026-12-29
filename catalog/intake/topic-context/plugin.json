@@ -1,0 +1,10 @@
+{
+  "id": "topic-context",
+  "shelf": "intake",
+  "name": "Shared Topic Context",
+  "version": "0.3.3",
+  "kind": "skill",
+  "summary": "Organizes shared multi-task knowledge in topics/<topic-slug>/ with a compact README.md map, focused sub-files loaded on demand, and human-confirmed topic linking and syncs.",
+  "when_to_use": "Load when creating, organizing, enriching, reading, linking a task to a topic, or syncing learnings/PR status back into a shared topic.",
+  "agents_note": "Shared multi-task topics live in `{{TOPICS_DIR}}/<topic-slug>/` with `{{TOPICS_DIR}}/<topic-slug>/README.md` as the compact entry point and `Topic Map` (list active topics on greeting if present). **Never link a new task to a topic silently on your own:** whenever initializing any new task (from a ticket, description, or existing PR), load `topic-context` (Mode 2) and ask the developer to confirm which topic to link (offering a matching topic as `(Recommended)`, another topic, a new topic, or `none`), then record the confirmed link in **both** the task `README.md` and `## Tasks in This Topic` of the topic `README.md`. When working on a topic-linked task, read `{{TOPICS_DIR}}/<topic-slug>/README.md` first and open only the relevant sub-file(s) from `## Topic Map`. When a PR is published/updated, a task finishes, or a cross-task decision is reached, load `topic-context` (Mode 3), preview the exact durable updates per file, and ask `Update topic <topic-slug> with these notes?` before writing."
+}

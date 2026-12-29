@@ -1,0 +1,28 @@
+{
+  "id": "github-pr",
+  "shelf": "ship",
+  "name": "GitHub Pull Request",
+  "version": "0.1.0",
+  "kind": "skill",
+  "slot": "pull-request",
+  "summary": "Prepares PR drafts in tasks/<slug>/pr-<repo>.md (with optional illustrative Mermaid diagram) for review first, then pushes and opens Draft PRs on GitHub after approval.",
+  "when_to_use": "Load when preparing a PR description, pushing a task branch, opening or updating a GitHub pull request, or syncing a PR branch with main.",
+  "agents_note": "Use GitHub CLI (`gh`) via the `github-pr` skill for all pull request operations. Follow its strict two-gate flow: (1) write `{{TASKS_DIR}}/<slug>/pr-<repo>.md` (skipping zero-commit checkouts), print a clickable link to that draft file in chat without dumping the PR body, and ask ONLY whether the PR description looks good; (2) only after the developer approves the description, ask to push and open the Draft PR on GitHub.",
+  "requirements": [
+    {
+      "name": "Git CLI installed",
+      "check": "git --version >/dev/null 2>&1",
+      "help": "Install Git (for example: brew install git)"
+    },
+    {
+      "name": "GitHub CLI (gh) installed",
+      "check": "command -v gh >/dev/null 2>&1",
+      "help": "Install GitHub CLI (for example: brew install gh)"
+    },
+    {
+      "name": "GitHub CLI authentication",
+      "check": "gh auth status >/dev/null 2>&1",
+      "help": "Authenticate GitHub CLI by running: gh auth login"
+    }
+  ]
+}

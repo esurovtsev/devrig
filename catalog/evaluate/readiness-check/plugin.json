@@ -1,0 +1,20 @@
+{
+  "id": "readiness-check",
+  "shelf": "evaluate",
+  "name": "Independent Pre-PR Readiness Check",
+  "version": "0.1.6",
+  "kind": "subagent",
+  "allow_edit": false,
+  "allow_shell": true,
+  "allowed_commands": ["git *"],
+  "summary": "Audits the branch diff, surrounding code, tests, and git hygiene in an isolated read-only session directly against the original problem and ticket requirements.",
+  "when_to_use": "Delegate when the developer confirms running a pre-PR readiness check before shipping.",
+  "agents_note": "When running `evaluate` (after developer confirmation), delegate immediately to the `readiness-check` subagent without running your own `git`, report, or GitHub checks first. Pass only the exact task `README.md` path (or the user's original goal and checkout path(s)), any non-default base branch, any explicit scope boundaries already agreed with the developer, and test results only if tests ran in this session (otherwise state `'tests were not run in this session'`). Never pass `plan.md` or explain why your implementation works, and never re-run `readiness-check` when zero code changed because the developer dismissed all findings. When the verdict arrives, present it in plain language and **always end your message with a direct 1-line question** (`Prepare the PR?` when `READY`, or `Fix these findings now (or specify which ones to address)?` when `NEEDS_CHANGES`).",
+  "requirements": [
+    {
+      "name": "Git CLI installed",
+      "check": "git --version >/dev/null 2>&1",
+      "help": "Install Git (for example: brew install git)"
+    }
+  ]
+}

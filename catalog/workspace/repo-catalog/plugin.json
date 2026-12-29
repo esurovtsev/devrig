@@ -1,0 +1,10 @@
+{
+  "id": "repo-catalog",
+  "shelf": "workspace",
+  "name": "Repository Catalog",
+  "version": "0.1.2",
+  "kind": "skill",
+  "summary": "Maintains the repository catalog in repos.md and confirms the exact list of repositories needed for a task.",
+  "when_to_use": "Load when selecting repositories for a task, onboarding unknown repositories into repos.md, or refreshing repository metadata and build/test recipes.",
+  "agents_note": "Known repositories and their build/test recipes are tracked in `{{REPOS_CATALOG_FILE}}`. Before preparing checkouts for a task whose `README.md` lacks a confirmed `Repositories:` list, load `repo-catalog` to propose matching repositories, ask whether any additional projects are needed, onboard newly selected ones into `{{REPOS_CATALOG_FILE}}`, and record the approved list."
+}

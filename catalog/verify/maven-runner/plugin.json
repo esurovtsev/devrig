@@ -1,0 +1,17 @@
+{
+  "id": "maven-runner",
+  "shelf": "verify",
+  "name": "Maven Build & Test Runner",
+  "version": "0.1.3",
+  "kind": "skill",
+  "summary": "Runs Maven (./mvnw or mvn) builds and tests with full output redirected to a log file, returning only PASS/FAIL and concise compiler or Surefire failure details.",
+  "when_to_use": "Select automatically whenever verifying, building, or running tests for a Maven repository (identified via repos.md or pom.xml).",
+  "agents_note": "Multiple stack-specific verification runners can be installed on `verify`; check a repository's stack in `{{REPOS_CATALOG_FILE}}` (or its build files on disk) and choose the matching runner automatically. Never run raw `./mvnw` or `mvn` builds/tests directly in chat when `maven-runner` is installed, and always run `run_maven.py` synchronously in the foreground (never `background: true`) with an explicit timeout (`600000` ms) so you deliver one complete response instead of duplicate 'still running' messages.",
+  "requirements": [
+    {
+      "name": "Java runtime available in shell",
+      "check": "java -version >/dev/null 2>&1",
+      "help": "Install a JDK (via SDKMAN, jenv, mise, or Homebrew) so `java -version` succeeds in your shell"
+    }
+  ]
+}
