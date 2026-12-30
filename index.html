@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>devrig — Plugin Workbench</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 1rem/1.5 system-ui, sans-serif;
+      color: #242323;
+      background: #f9f4e8;
+    }
+    body { margin: 0; }
+    main { max-width: 70rem; margin: auto; padding: 2rem 1rem 4rem; }
+    header { border-bottom: 2px solid; padding-bottom: 1rem; }
+    h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1; margin: .4rem 0; }
+    h2 { margin: 0 0 .65rem; }
+    h3, h4 { margin: 0; }
+    a { color: #134a66; }
+    .intro { max-width: 46rem; }
+    .shelf { margin-top: 1.5rem; }
+    .shelf-description { margin: .25rem 0 .75rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+    .card, .command { border: 2px solid; border-radius: .6rem; padding: 1rem; background: #fffdf6; }
+    .card { position: relative; display: flex; flex-direction: column; }
+    .card:hover { border-color: #235a42; }
+    .card:has(.pick[aria-pressed="true"]) { background: #d7eddf; border-color: #235a42; }
+    .pick { position: absolute; inset: 0; width: 100%; border: 0; border-radius: .5rem; background: none; }
+    .pick:focus-visible { outline: 3px solid #134a66; outline-offset: 3px; }
+    .pick[aria-pressed="true"]::after {
+      content: "✓";
+      position: absolute;
+      top: .7rem;
+      right: .75rem;
+      color: #235a42;
+      font-weight: bold;
+    }
+    .card h4 { padding-right: 1.25rem; font-size: 1.05rem; }
+    .meta { font-size: .85rem; margin: .2rem 0 0; color: #4a4650; }
+    .requirements { margin: auto 0 0; font-size: .9rem; }
+    .requirements ul { margin: .2rem 0 0; padding-left: 1.2rem; }
+    .command { position: sticky; top: .5rem; z-index: 1; margin: 1rem 0 1.5rem; box-shadow: .2rem .2rem #242323; }
+    .command label { display: block; font-weight: bold; }
+    .command-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .command-row input { flex: 1 1 12rem; min-width: 0; font: 1rem monospace; padding: .5rem; }
+    button { font: inherit; padding: .4rem .8rem; cursor: pointer; }
+    button:disabled { cursor: default; }
+    [role="status"] { min-height: 1.5em; margin: .35rem 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="https://github.com/esurovtsev/devrig">View devrig on GitHub</a>
+      <h1>Build your devrig.</h1>
+      <p class="intro">devrig is a workbench for AI coding agents. Pick tools for the way you work, from bringing in a ticket to reviewing a pull request. Each shelf is optional.</p>
+      <p class="intro">Currently supported: OpenCode, Claude Code, and Codex.</p>
+      <p class="intro"><a href="https://github.com/esurovtsev/devrig#-30-second-quickstart">Start with <code>./setup</code></a>. devrig sets up the agent files for you. Then open your agent in the devrig folder and start a task.</p>
+    </header>
+    <section class="command" aria-label="Install command">
+      <label for="command">Your install command</label>
+      <div class="command-row">
+        <input id="command" type="text" readonly placeholder="Pick a plugin to get started">
+        <button id="copy" type="button" disabled>Copy command</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+    <h2>Pick your plugins</h2>
+    <p>Choose from 13 plugins below. Copy the command and run it in your devrig folder.</p>
+    <div id="catalog">
+      <section class="shelf"><h3>Intake</h3><p class="shelf-description">Start with a ticket. Keep useful notes for the next task.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-jira-task">Jira Task Intake</h4>
+          <p class="meta">jira-task · v0.2.3</p>
+          <p>Fetches Jira tickets (description, comments, epic, links) via acli and maintains per-task context in tasks/&lt;slug&gt;/README.md.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Atlassian CLI (acli) installed</li><li>Atlassian CLI Jira authentication</li></ul></div>
+          <button type="button" class="pick" value="jira-task" data-slot=""
+                  aria-labelledby="plugin-jira-task" aria-pressed="false"></button>
+        </article>
+        <article class="card">
+          <h4 id="plugin-topic-context">Shared Topic Context</h4>
+          <p class="meta">topic-context · v0.3.3</p>
+          <p>Organizes shared multi-task knowledge in topics/&lt;topic-slug&gt;/ with a compact README.md map, focused sub-files loaded on demand, and human-confirmed topic linking and syncs.</p>
+          <p class="requirements">No extra requirements listed.</p>
+          <button type="button" class="pick" value="topic-context" data-slot=""
+                  aria-labelledby="plugin-topic-context" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Workspace</h3><p class="shelf-description">Find the right repos and set up a separate checkout for your task.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-git-worktree">Git Worktree Checkouts</h4>
+          <p class="meta">git-worktree · v0.2.4 · Slot: checkout</p>
+          <p>Prepares and cleans up isolated git worktree checkouts in workspaces/&lt;slug&gt;/&lt;repo&gt; from your local repositories.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Git CLI installed</li></ul></div>
+          <button type="button" class="pick" value="git-worktree" data-slot="checkout"
+                  aria-labelledby="plugin-git-worktree" aria-pressed="false"></button>
+        </article>
+        <article class="card">
+          <h4 id="plugin-repo-catalog">Repository Catalog</h4>
+          <p class="meta">repo-catalog · v0.1.2</p>
+          <p>Maintains the repository catalog in repos.md and confirms the exact list of repositories needed for a task.</p>
+          <p class="requirements">No extra requirements listed.</p>
+          <button type="button" class="pick" value="repo-catalog" data-slot=""
+                  aria-labelledby="plugin-repo-catalog" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Editor</h3><p class="shelf-description">Open your task checkout in your editor or IDE.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-intellij">IntelliJ IDEA Project Opener</h4>
+          <p class="meta">intellij · v0.1.2</p>
+          <p>Opens task or review repository checkouts as standalone IntelliJ IDEA projects, labeling each window/tab with the task name.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>IntelliJ IDEA installed</li></ul></div>
+          <button type="button" class="pick" value="intellij" data-slot=""
+                  aria-labelledby="plugin-intellij" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Plan</h3><p class="shelf-description">Read the code and agree on a plan before making changes.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-task-plan">Code-Backed Implementation Plan</h4>
+          <p class="meta">task-plan · v0.2.1</p>
+          <p>Explores the prepared repository checkouts, reconciles requirements with actual code and tests, and maintains tasks/&lt;slug&gt;/plan.md (linked from the task README.md).</p>
+          <p class="requirements">No extra requirements listed.</p>
+          <button type="button" class="pick" value="task-plan" data-slot=""
+                  aria-labelledby="plugin-task-plan" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Implement</h3><p class="shelf-description">Make changes in small steps and review each diff as you go.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-step-by-step">Step-by-Step Guided Implementation</h4>
+          <p class="meta">step-by-step · v0.2.3</p>
+          <p>Implements changes one reviewable step at a time: brief the step in detail, wait for explicit go-ahead, code and run tests, pause for IDE diff review, and optionally commit locally before briefing the next step.</p>
+          <p class="requirements">No extra requirements listed.</p>
+          <button type="button" class="pick" value="step-by-step" data-slot=""
+                  aria-labelledby="plugin-step-by-step" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Verify</h3><p class="shelf-description">Run builds and tests. Bring back the result and the errors that matter.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-maven-runner">Maven Build &amp; Test Runner</h4>
+          <p class="meta">maven-runner · v0.1.3</p>
+          <p>Runs Maven (./mvnw or mvn) builds and tests with full output redirected to a log file, returning only PASS/FAIL and concise compiler or Surefire failure details.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Java runtime available in shell</li></ul></div>
+          <button type="button" class="pick" value="maven-runner" data-slot=""
+                  aria-labelledby="plugin-maven-runner" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Evaluate</h3><p class="shelf-description">Get a fresh check of your changes against the ticket before you open a PR.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-readiness-check">Independent Pre-PR Readiness Check</h4>
+          <p class="meta">readiness-check · v0.1.6</p>
+          <p>Audits the branch diff, surrounding code, tests, and git hygiene in an isolated read-only session directly against the original problem and ticket requirements.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Git CLI installed</li></ul></div>
+          <button type="button" class="pick" value="readiness-check" data-slot=""
+                  aria-labelledby="plugin-readiness-check" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Ship</h3><p class="shelf-description">Commit your changes, draft a pull request, and respond to feedback.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-git-commit">Safe Git Commit</h4>
+          <p class="meta">git-commit · v0.1.2</p>
+          <p>Creates local Git commits safely on task branches with automatic formatter re-staging, distilled hook failure diagnostics, and clean commit message conventions.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Git CLI installed</li></ul></div>
+          <button type="button" class="pick" value="git-commit" data-slot=""
+                  aria-labelledby="plugin-git-commit" aria-pressed="false"></button>
+        </article>
+        <article class="card">
+          <h4 id="plugin-github-pr-feedback">GitHub PR Feedback &amp; Iteration</h4>
+          <p class="meta">github-pr-feedback · v0.1.5</p>
+          <p>Fetches unresolved GitHub PR review threads with direct #discussion links, triages them critically against the local PR checkout, and prepares human-sounding copy-paste replies.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Git CLI installed</li><li>GitHub CLI (gh) installed</li><li>GitHub CLI authentication</li></ul></div>
+          <button type="button" class="pick" value="github-pr-feedback" data-slot=""
+                  aria-labelledby="plugin-github-pr-feedback" aria-pressed="false"></button>
+        </article>
+        <article class="card">
+          <h4 id="plugin-github-pr">GitHub Pull Request</h4>
+          <p class="meta">github-pr · v0.1.0 · Slot: pull-request</p>
+          <p>Prepares PR drafts in tasks/&lt;slug&gt;/pr-&lt;repo&gt;.md (with optional illustrative Mermaid diagram) for review first, then pushes and opens Draft PRs on GitHub after approval.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Git CLI installed</li><li>GitHub CLI (gh) installed</li><li>GitHub CLI authentication</li></ul></div>
+          <button type="button" class="pick" value="github-pr" data-slot="pull-request"
+                  aria-labelledby="plugin-github-pr" aria-pressed="false"></button>
+        </article></div></section>
+<section class="shelf"><h3>Review</h3><p class="shelf-description">Read someone else&#x27;s pull request and keep track of your findings.</p><div class="cards">
+        <article class="card">
+          <h4 id="plugin-github-pr-review">GitHub Pull Request Review</h4>
+          <p class="meta">github-pr-review · v0.1.1</p>
+          <p>Reviews GitHub PRs locally across rounds by reusing standard task/checkout building blocks, tracking findings in reviews/&lt;slug&gt;/README.md, and preparing human-voice copy-paste comments.</p>
+          <div class="requirements"><strong>Before you install</strong><ul><li>Git CLI installed</li><li>GitHub CLI (gh) installed</li><li>GitHub CLI authentication</li></ul></div>
+          <button type="button" class="pick" value="github-pr-review" data-slot=""
+                  aria-labelledby="plugin-github-pr-review" aria-pressed="false"></button>
+        </article></div></section>
+    </div>
+  </main>
+  <script>
+    const catalog = document.querySelector("#catalog");
+    const plugins = [...catalog.querySelectorAll(".pick")];
+    const command = document.querySelector("#command");
+    const copy = document.querySelector("#copy");
+    const status = document.querySelector("#status");
+
+    function isSelected(plugin) {
+      return plugin.getAttribute("aria-pressed") === "true";
+    }
+
+    function updateCommand() {
+      const selected = plugins.filter(isSelected);
+      command.value = selected.length ? "./setup add " + selected.map((plugin) => plugin.value).join(" ") : "";
+      copy.disabled = !selected.length;
+    }
+
+    catalog.addEventListener("click", (event) => {
+      const selected = event.target.closest(".pick");
+      if (!selected) return;
+      status.textContent = "";
+      const shouldSelect = !isSelected(selected);
+      if (shouldSelect && selected.dataset.slot) {
+        const previous = plugins.find((plugin) =>
+          plugin !== selected && isSelected(plugin) && plugin.dataset.slot === selected.dataset.slot
+        );
+        if (previous) {
+          previous.setAttribute("aria-pressed", "false");
+          status.textContent = "Replaced " + previous.value + " in the " + selected.dataset.slot + " slot.";
+        }
+      }
+      selected.setAttribute("aria-pressed", String(shouldSelect));
+      updateCommand();
+    });
+
+    copy.addEventListener("click", async () => {
+      const text = command.value;
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Command copied.";
+        return;
+      } catch {
+        // Try the older copy method if the Clipboard API is unavailable.
+      }
+
+      command.select();
+      try {
+        if (document.execCommand("copy")) {
+          copy.focus();
+          status.textContent = "Command copied.";
+          return;
+        }
+      } catch {
+        // Both copy methods can be blocked in an embedded preview.
+      }
+      copy.focus();
+      status.textContent = "This browser blocked clipboard access.";
+    });
+
+    updateCommand();
+  </script>
+</body>
+</html>
