@@ -2,6 +2,8 @@
 
 **Your personal LEGO workbench for AI coding agents.**
 
+[Browse plugins and build your setup command](https://esurovtsev.github.io/devrig/).
+
 AI coding agents are magical — right up until you juggle four microservices, three tickets, a 5,000-line build log eating half the context window, and can't decide whether today is an **OpenCode**, **Claude Code**, or **Codex** day.
 
 **`devrig`** fixes the chaos without locking you into a rigid framework. You pick the tools you want from the terminal once, and your agent gets a clean, human-paced workspace that works **simultaneously in OpenCode, Claude Code, and Codex**.
