@@ -1,24 +1,33 @@
 # 🧩 {{PACK_NAME}}
 
-Custom plugin pack for [**devrig**](https://github.com/esurovtsev/devrig) — works across **OpenCode**, **Claude Code**, and **Codex**.
+This pack adds team tools to [devrig](https://github.com/esurovtsev/devrig), a workbench for AI coding agents. The [devrig site](https://esurovtsev.github.io/devrig/) shows the built-in tools.
 
-## ⚡ Quickstart
+## Use this pack
 
-Clone this repository next to your `devrig` checkout and attach it once:
+Get a local copy of this pack. If you do not have `devrig` yet, clone it:
 
 ```bash
-cd ../devrig
-./setup --extra-catalog ../{{PACK_NAME}}
+git clone https://github.com/esurovtsev/devrig.git
 ```
 
-`devrig` remembers this pack in `rig.json`, so future `./setup status`, `./setup update`, and `./setup doctor` runs include it automatically.
+From your `devrig` folder, run this command with the path to your copy of the pack:
 
-## 🧪 Adding or Editing Plugins
+```bash
+./setup --extra-catalog "/path/to/your/plugin-pack"
+```
 
-Open **OpenCode**, **Claude Code**, or **Codex** directly inside this repository and describe the plugin you want to build or change.
+Pick the pack's plugins in the setup menu. `devrig` saves the pack path in local `rig.json`, so you only need to add the path once.
 
-- `AGENTS.md` and `guides/` give your agent the full `devrig` plugin spec and slot rules out of the box.
-- Run tests anytime with:
-  ```bash
-  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
-  ```
+## Build your first plugin
+
+Open your AI coding agent in this pack folder. Tell it what you want to automate, for example: “Build a plugin that runs our tests and shows only the failures.”
+
+Start with [AGENTS.md](AGENTS.md) and the [plugin guide](guides/plugin-spec.md). Put each plugin in `<shelf>/<plugin-id>/` at the root of the pack. Once the plugin is ready, run `./setup` from `devrig` to select it.
+
+Run the pack tests from this folder:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+```
+
+For the install test, keep this pack next to a checkout named `devrig` or set `DEVRIG_ROOT` to the path to your checkout.

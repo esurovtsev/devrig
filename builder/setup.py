@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -1263,33 +1264,52 @@ def cmd_clean(root: Path) -> int:
     return 0
 
 
-def cmd_init_pack(root: Path, target_arg: str, *, no_git: bool = False) -> int:
-    raw = target_arg.strip()
+def cmd_init_pack(root: Path, target_arg: str | None, *, no_git: bool = False) -> int:
+    root = root.resolve()
+    interactive = target_arg is None
+    try:
+        if interactive:
+            name = input("Pack folder name [devrig-team-plugins]: ").strip() or "devrig-team-plugins"
+            if Path(name).name != name or name in {".", ".."}:
+                raise SetupError("Enter a folder name first. Choose the full path at the next prompt.")
+            suggested_dir = root.parent / name
+            raw = input(f"Pack path [{suggested_dir}]: ").strip() or str(suggested_dir)
+        else:
+            raw = target_arg.strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\nPack setup cancelled.")
+        return 0
+
     if not raw:
         raise SetupError("Target directory path is required for init-pack")
-    cand = Path(raw).expanduser()
-    pack_dir = (cand if cand.is_absolute() else (root / cand)).resolve()
-    forbidden = {
-        root.resolve(),
-        (root / "builder").resolve(),
-        (root / "catalog").resolve(),
-    }
-    if pack_dir in forbidden:
-        raise SetupError(f"Refusing to scaffold plugin pack inside core devrig directory: {pack_dir}")
+    pack_dir = Path(normalize_path_value(root, raw))
+    if pack_dir == root or root in pack_dir.parents or pack_dir in root.parents:
+        raise SetupError(f"Choose a separate folder outside devrig: {pack_dir}")
+    if pack_dir.exists() and not pack_dir.is_dir():
+        raise SetupError(f"Pack path is not a directory: {pack_dir}")
+    if interactive and pack_dir.is_dir() and any(pack_dir.iterdir()):
+        if not (pack_dir / "tests" / "test_pack.py").is_file():
+            raise SetupError(f"Choose an empty folder or an existing devrig pack: {pack_dir}")
 
     local_pack_tpl = root / "builder" / "templates" / "pack"
     pack_tpl_dir = local_pack_tpl if local_pack_tpl.is_dir() else (BUILDER_DIR / "templates" / "pack")
     local_guides = root / "builder" / "guides"
     guides_src = local_guides if local_guides.is_dir() else (BUILDER_DIR / "guides")
 
-    (pack_dir / "guides").mkdir(parents=True, exist_ok=True)
-    (pack_dir / "tests").mkdir(parents=True, exist_ok=True)
+    managed_files = {
+        "AGENTS.md": pack_tpl_dir / "AGENTS.md",
+        "guides/plugin-spec.md": guides_src / "plugin-spec.md",
+        "guides/design-principles.md": guides_src / "design-principles.md",
+        "tests/test_pack.py": pack_tpl_dir / "test_pack.py",
+    }
+    for relative in ("guides", "tests", *managed_files, "README.md", ".gitignore"):
+        if (pack_dir / relative).is_symlink():
+            raise SetupError(f"Pack files and folders must not be symlinks: {pack_dir / relative}")
 
-    # Always keep Studio instructions, guides, and pack validator up to date
-    shutil.copyfile(pack_tpl_dir / "AGENTS.md", pack_dir / "AGENTS.md")
-    shutil.copyfile(guides_src / "plugin-spec.md", pack_dir / "guides" / "plugin-spec.md")
-    shutil.copyfile(guides_src / "design-principles.md", pack_dir / "guides" / "design-principles.md")
-    shutil.copyfile(pack_tpl_dir / "test_pack.py", pack_dir / "tests" / "test_pack.py")
+    for relative, source in managed_files.items():
+        destination = pack_dir / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
 
     # Create user-owned files only when missing
     gitignore_dst = pack_dir / ".gitignore"
@@ -1301,27 +1321,33 @@ def cmd_init_pack(root: Path, target_arg: str, *, no_git: bool = False) -> int:
         readme_text = (pack_tpl_dir / "README.md").read_text(encoding="utf-8")
         readme_dst.write_text(readme_text.replace("{{PACK_NAME}}", pack_dir.name), encoding="utf-8")
 
-    if not no_git and not (pack_dir / ".git").exists():
-        res = subprocess.run(["git", "init", "-b", "main"], cwd=pack_dir, capture_output=True, text=True)
-        if res.returncode != 0:
-            subprocess.run(["git", "init"], cwd=pack_dir, check=True, capture_output=True, text=True)
+    manifest = load_manifest(root)
+    _, _, stored_extras = resolve_catalog_dirs(root, None, [str(pack_dir)], False, manifest)
+    if stored_extras != manifest["extra_catalogs"]:
+        manifest["extra_catalogs"] = stored_extras
+        save_manifest(root, manifest)
+    print(f"Plugin pack ready at {pack_dir} (linked in {MANIFEST_NAME}).")
 
-    stored_pack = format_stored_dir(root, pack_dir)
-    if is_initialized(root):
-        manifest = load_manifest(root)
-        existing_resolved = {
-            (Path(x).expanduser() if Path(x).expanduser().is_absolute() else (root / Path(x).expanduser())).resolve()
-            for x in manifest.get("extra_catalogs", [])
-        }
-        if pack_dir not in existing_resolved:
-            manifest.setdefault("extra_catalogs", []).append(stored_pack)
-            save_manifest(root, manifest)
-        print(f"Scaffolded plugin pack at {pack_dir} (registered in {MANIFEST_NAME}).")
-    else:
-        print(f"Scaffolded plugin pack at {pack_dir}.")
-        print(f"Attach it during setup with: ./setup --extra-catalog {stored_pack}")
+    if not no_git and not os.path.lexists(pack_dir / ".git"):
+        initialize_git = not interactive or prompt_choice(
+            "Initialize a local Git repository? [y/N]: ", {"y", "yes", "n", "no"}, default="n"
+        ) in {"y", "yes"}
+        if initialize_git:
+            try:
+                result = subprocess.run(
+                    ["git", "init", "-b", "main"], cwd=pack_dir, capture_output=True, text=True
+                )
+                if result.returncode:
+                    result = subprocess.run(
+                        ["git", "init"], cwd=pack_dir, capture_output=True, text=True
+                    )
+            except OSError as exc:
+                raise SetupError(f"Pack is linked, but Git could not start: {exc}") from exc
+            if result.returncode:
+                raise SetupError(f"Pack is linked, but git init failed: {result.stderr.strip()}")
+            print("Local Git repository initialized.")
 
-    print(f"Next: cd {pack_dir} and open OpenCode, Claude Code, or Codex to build plugins.")
+    print(f"Next: cd {shlex.quote(str(pack_dir))} and open your AI coding agent to build plugins.")
     return 0
 
 
@@ -1544,7 +1570,7 @@ def interactive_main(
     stored_extras: list[str] | None = None,
     skip_checks: bool = False,
 ) -> int:
-    if not is_initialized(root):
+    if not is_initialized(root) or not (root / AGENTS_MD_NAME).is_file():
         return wizard_all_shelves(
             root,
             catalog_dirs,
@@ -1662,7 +1688,7 @@ def build_parser() -> argparse.ArgumentParser:
         "  ./setup add repo-catalog git-worktree           Enable plugins (auto-replaces same-slot plugin)\n"
         "  ./setup set workspace=repo-catalog,git-worktree Set exact plugin(s) on a shelf (or shelf=none)\n"
         "  ./setup remove git-worktree                     Uninstall a plugin by ID or clear a whole shelf\n"
-        "  ./setup init-pack ../team-plugins               Create a standalone Git repo for private/team plugins\n"
+        "  ./setup init-pack                              Create and link a local plugin pack\n"
         "  ./setup --extra-catalog ../team-plugins add x   Overlay an external/private plugin catalog\n"
         "  ./setup --clear-extra-catalogs status           Detach previously registered extra catalogs\n"
         "  ./setup clean                                   Remove all generated local files and rig.json\n"
@@ -1720,10 +1746,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_pack = sub.add_parser(
         "init-pack",
-        help="Create or refresh a standalone plugin pack repository (with AGENTS.md, guides, and tests)",
+        help="Create, link, or refresh a local plugin pack",
     )
-    p_pack.add_argument("path", metavar="DIR", help="Target directory for the plugin pack (e.g. ../my-team-plugins)")
-    p_pack.add_argument("--no-git", action="store_true", help="Skip running git init inside the target directory")
+    p_pack.add_argument(
+        "path", nargs="?", metavar="DIR",
+        help="Pack directory; omit it to choose the path and Git setup in the wizard",
+    )
+    p_pack.add_argument("--no-git", action="store_true", help="Skip local Git setup (also works with a path)")
 
     sub.add_parser("clean", help="Uninstall all generated files and reset workbench")
     return parser

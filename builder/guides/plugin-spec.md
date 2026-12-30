@@ -113,7 +113,7 @@ Compiled by `./setup` simultaneously into:
 Private or company-specific plugins can live in a separate directory or repository outside `devrig` (keeping a `<shelf>/<plugin-id>/` layout at the pack root) and be overlaid without touching `devrig`'s working tree:
 
 ```bash
-./setup init-pack ../my-team-plugins              # Scaffold a new Git repo with AGENTS.md, guides/, and tests/
+./setup init-pack                               # Choose a folder and link the pack
 ./setup --extra-catalog ../my-team-plugins add x  # Attach an existing pack and install a plugin
 ```
 

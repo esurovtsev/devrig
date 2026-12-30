@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "builder"))
@@ -388,6 +389,48 @@ class SetupBuilderTest(unittest.TestCase):
             # --clear-extra-catalogs removes the persisted extra_catalogs entry
             self.assertEqual(setup.main(["--clear-extra-catalogs", "status"], root=self.root), 0)
             self.assertEqual(setup.load_manifest(self.root)["extra_catalogs"], [])
+
+    def test_init_pack_wizard_uses_sibling_folder_and_can_skip_git(self) -> None:
+        root = self.root / "devrig"
+        root.mkdir()
+        pack_dir = self.root / "my-team-plugins"
+
+        with patch("builtins.input", side_effect=["my-team-plugins", "", ""]) as prompt:
+            self.assertEqual(setup.main(["init-pack"], root=root), 0)
+
+        self.assertIn(str(pack_dir.resolve()), prompt.call_args_list[1].args[0])
+        self.assertIn("local Git", prompt.call_args_list[2].args[0])
+        self.assertTrue((pack_dir / "AGENTS.md").is_file())
+        self.assertFalse((pack_dir / ".git").exists())
+        self.assertFalse((root / "AGENTS.md").exists())
+        readme = (pack_dir / "README.md").read_text(encoding="utf-8")
+        self.assertIn("https://github.com/esurovtsev/devrig", readme)
+        self.assertIn("https://esurovtsev.github.io/devrig/", readme)
+        self.assertIn("./setup --extra-catalog", readme)
+        self.assertEqual(setup.load_manifest(root)["extra_catalogs"], [str(pack_dir.resolve())])
+
+        # A saved pack must not skip the first setup wizard.
+        with patch("builtins.input", side_effect=["", "", ""]) as prompt:
+            self.assertEqual(setup.main([], root=root), 0)
+        self.assertIn("Path [", prompt.call_args_list[0].args[0])
+        self.assertTrue((root / "AGENTS.md").is_file())
+        self.assertEqual(setup.load_manifest(root)["extra_catalogs"], [str(pack_dir.resolve())])
+
+    def test_init_pack_wizard_uses_custom_path_and_initializes_git_on_request(self) -> None:
+        self.assertEqual(setup.main(["init"], root=self.root), 0)
+        with tempfile.TemporaryDirectory() as extra_tmp:
+            pack_dir = Path(extra_tmp) / "Team Plugins"
+            with patch("builtins.input", side_effect=["example-pack", str(pack_dir), "yes"]):
+                self.assertEqual(setup.main(["init-pack"], root=self.root), 0)
+            self.assertTrue((pack_dir / ".git").is_dir())
+            self.assertEqual(setup.load_manifest(self.root)["extra_catalogs"], [str(pack_dir.resolve())])
+            self.assertEqual(
+                subprocess.check_output(["git", "remote"], cwd=pack_dir, text=True).strip(), ""
+            )
+
+    def test_init_pack_refuses_any_folder_inside_devrig(self) -> None:
+        self.assertEqual(setup.main(["init-pack", "catalog/pack"], root=self.root), 1)
+        self.assertFalse((self.root / "catalog" / "pack").exists())
 
     def test_init_pack_scaffolds_git_repo_runs_pack_tests_and_preserves_readme(self) -> None:
         setup.main(["init"], root=self.root)

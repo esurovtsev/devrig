@@ -78,14 +78,29 @@ cd builder
 The agent inside `builder/` already knows the schema, exclusive `slot` rules, SemVer checks, and writes hermetic unit tests for you.
 
 ### 2. Keep company plugins in a private pack (no messy forks!)
-Using `devrig` at work with internal PR templates or deploy tags? Spin up a standalone private plugin repo in one command:
+Need plugins for your team? Start a local pack from your `devrig` folder:
 
 ```bash
-./setup init-pack ../my-company-plugins
-cd ../my-company-plugins   # Open OpenCode, Claude Code, or Codex here and build away!
+./setup init-pack
 ```
 
-`init-pack` creates a fresh Git repo with its own Plugin Studio (`AGENTS.md`, guides, and unit tests) and links it to your local `rig.json`. Teammates attach an existing pack anytime with `./setup --extra-catalog ../my-company-plugins`.
+Pick a folder name and accept the suggested path next to `devrig`, or enter a different path. The wizard adds `AGENTS.md`, guides, a README, and tests, then links the pack to your local setup. It asks at the end if you want to run `git init`. Open your agent in the new pack folder to build plugins.
+
+Already have a pack? Run `./setup --extra-catalog ../my-team-plugins` from `devrig` to link it.
+
+---
+
+## ❓ FAQ
+
+**Do I need to install every plugin?** No. Start with the tools you need. Empty shelves are fine, and you can change your choices later with `./setup`.
+
+**How do I know which tools a plugin needs?** Check its card in the [plugin catalog](https://esurovtsev.github.io/devrig/). Run `./setup doctor` to check the tools and sign-in for plugins you already installed.
+
+**How do I update my plugins?** Pull the latest changes in `devrig` and in any packs you use. Then run `./setup update` from `devrig`.
+
+**Where should I put a new plugin?** If it can help other teams, open a pull request here. For internal tools or rules, keep the plugin in a separate pack and share that pack with your team.
+
+**How do I set up plugins for my company?** Run `./setup init-pack` from your `devrig` folder. Choose a name and a location for the pack. The wizard links it to your local setup and asks if you want to set up Git. Open your agent in the new pack folder and describe the plugin you need. The pack's `AGENTS.md` and guides explain how to build it. To share the pack, publish it in a repo your team can access. Teammates can clone it and run `./setup --extra-catalog ../my-team-plugins` from `devrig`, using the path to their copy.
 
 ---
 
