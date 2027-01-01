@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 - **📥 Intake & Shared Memory:** Pull tickets and keep cross-task domain rules in compact `Topic Maps` — so ticket #5 remembers what ticket #1 taught you without re-reading a novel.
-- **🌿 Instant Checkouts & IDE Windows:** Spin up isolated `git worktree` branches in seconds and pop them open in IntelliJ with the task name right on the window title.
+- **🌿 Instant Checkouts & IDE Windows:** Create isolated Git worktrees and open each repository in its own IntelliJ IDEA or VS Code window.
 - **👣 Step-by-Step Coding (You Stay at the Wheel):** The agent briefs each step *before* touching code, runs noisy builds outside chat, and pauses so you review small, clean diffs in your IDE.
 - **🕵️ Honest Pre-PR Check:** Before opening a PR, an isolated read-only reviewer checks your code against the real ticket — and is forbidden from peeking at your scratchpad plan, so it catches blind spots instead of rubber-stamping them.
 - **🚀 PRs & Replies Without "AI Smell":** Drafts PR descriptions (with tiny Mermaid flows when helpful) for your review first, and prepares short, human-sounding review replies while leaving your own rough English untouched.
@@ -68,7 +68,7 @@ Need scriptable flags (`add`, `set`, `remove`, `paths`, `clean`)? Run:
 ## 🧪 Make It Yours (Zero Manual Boilerplate)
 
 ### 1. Build new plugins by chatting
-Want a Gradle or Node test runner, Linear intake, GitLab MRs, or a VS Code opener? Don't read specs — **`builder/` has a built-in Plugin Studio**:
+Want a Gradle or Node test runner, Linear intake, or GitLab MRs? Don't read specs — **`builder/` has a built-in Plugin Studio**:
 
 ```bash
 cd builder
