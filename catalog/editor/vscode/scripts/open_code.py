@@ -11,6 +11,33 @@ import sys
 from pathlib import Path
 
 
+LAUNCHER_HELP = (
+    "Install VS Code. If it is installed outside Applications on macOS, "
+    "run Shell Command: Install 'code' command in PATH from the VS Code Command Palette."
+)
+
+
+def find_launcher() -> str | None:
+    # Desktop clients may not inherit the full shell PATH.
+    search_path = os.pathsep.join(
+        [os.environ.get("PATH", os.defpath), "/opt/homebrew/bin", "/usr/local/bin", str(Path.home() / ".local/bin")]
+    )
+    override = os.environ.get("DEVRIG_CODE_BIN")
+    if override:
+        return shutil.which(override, path=search_path)
+
+    launcher = shutil.which("code", path=search_path)
+    if launcher or sys.platform != "darwin":
+        return launcher
+
+    for folder in (Path("/Applications"), Path.home() / "Applications"):
+        bundled = folder / "Visual Studio Code.app/Contents/Resources/app/bin/code"
+        launcher = shutil.which(str(bundled))
+        if launcher:
+            return launcher
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkouts", nargs="+", help="Checkout directories to open")
@@ -22,15 +49,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"STATUS=ERROR\nERROR=Directory not found: {checkout}", file=sys.stderr)
             return 1
 
-    # Desktop clients may not inherit the full shell PATH.
-    search_path = os.pathsep.join(
-        [os.environ.get("PATH", os.defpath), "/opt/homebrew/bin", "/usr/local/bin", str(Path.home() / ".local/bin")]
-    )
-    launcher = shutil.which(os.environ.get("DEVRIG_CODE_BIN") or "code", path=search_path)
+    launcher = find_launcher()
     if not launcher:
         print(
-            "STATUS=ERROR\nERROR=VS Code CLI (code) was not found.\n"
-            "HINT=On macOS, run Shell Command: Install 'code' command in PATH in VS Code.",
+            f"STATUS=ERROR\nERROR=VS Code launcher was not found.\nHINT={LAUNCHER_HELP}",
             file=sys.stderr,
         )
         return 1

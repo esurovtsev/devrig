@@ -1,15 +1,21 @@
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "catalog/editor/vscode/scripts/open_code.py"
+spec = importlib.util.spec_from_file_location("open_code", SCRIPT)
+assert spec and spec.loader
+open_code = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(open_code)
 
 
 class VSCodePluginTest(unittest.TestCase):
@@ -53,6 +59,14 @@ class VSCodePluginTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("Directory not found", result.stderr)
         self.assertFalse(self.log.exists())
+
+    def test_finds_mac_app_when_code_is_not_on_path(self) -> None:
+        bundled = self.root / "Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+        with patch.dict(os.environ, {"PATH": "", "HOME": str(self.root)}, clear=True):
+            with patch.object(open_code.sys, "platform", "darwin"):
+                with patch.object(open_code.shutil, "which", side_effect=[None, None, str(bundled)]) as which:
+                    self.assertEqual(open_code.find_launcher(), str(bundled))
+        which.assert_called_with(str(bundled))
 
     def test_installs_alongside_another_editor(self) -> None:
         sys.path.insert(0, str(ROOT / "builder"))
