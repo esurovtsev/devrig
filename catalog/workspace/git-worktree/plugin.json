@@ -2,7 +2,7 @@
   "id": "git-worktree",
   "shelf": "workspace",
   "name": "Git Worktree Checkouts",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "kind": "skill",
   "slot": "checkout",
   "summary": "Prepares and cleans up isolated git worktree checkouts in workspaces/<slug>/<repo> from your local repositories.",

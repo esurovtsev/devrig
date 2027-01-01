@@ -12,8 +12,8 @@ Prepares isolated, lightweight Git worktrees under `{{WORKSPACES_ROOT}}/<slug>/<
 
 2. **Confirm before creating checkouts:**
    - Ensure the developer has approved preparing the checkout(s) (either in their current message or via your previous prompt).
-   - If a clone is needed, show the URL and destination in the same approval request as worktree creation. If checkout creation is already approved, ask only about the clone.
-   - After approval, run `git clone -- "<url>" "<destination>"` and keep the clone for future tasks. Use it as `--base-repo` below. If cloning fails, report the Git error and skip worktree creation for that repository.
+   - If a clone is needed, use the GitHub clone rules below for `github.com`. Show the URL and destination in the same approval request as worktree creation. If checkout creation is already approved, ask only about the clone.
+   - After approval, run `git clone -- "<url>" "<destination>"` and keep the clone for future tasks. Use it as `--base-repo` below. If a GitHub clone fails for lack of access, follow the retry rule below. If cloning still fails, report the Git error and skip worktree creation for that repository.
 
 3. **Run `worktree.py create` once per repository:**
    ```bash
@@ -33,6 +33,13 @@ Prepares isolated, lightweight Git worktrees under `{{WORKSPACES_ROOT}}/<slug>/<
    - Report one combined summary (worktree path, branch/`HEAD`, and baseline build result), then propose the next logical step (such as inspecting the relevant code and drafting an implementation plan, or opening the project in the IDE if an `editor` tool is active).
 
 ---
+
+## GitHub clone rules
+
+1. Use the protocol the developer asks for. Otherwise read `git config --global --get devrig.githubCloneProtocol`. Use `ssh` or `https` if set; otherwise start with the known URL. A browser link does not count as a protocol choice.
+2. Build the URL from the known owner and repository: `git@github.com:<owner>/<repo>.git` or `https://github.com/<owner>/<repo>.git`. Before asking to clone, check access with `git ls-remote -- "<url>" HEAD` without login prompts. If access fails, check the other protocol for the same repository. Also do this if an approved clone fails for lack of access and the other protocol was not checked earlier. If neither works, report the access problem and stop.
+3. If the other protocol works, offer a short choice such as `Use SSH once` or `Use SSH and remember it`. The developer can just say `SSH`; do not ask them to type the URL or path. Show the actual URL and destination in the clone approval or retry question. Only clone after approval for that URL.
+4. If the developer asks to remember the choice, save it after a successful clone: `git config --global devrig.githubCloneProtocol ssh` (or `https`). This setting is only for future GitHub clones by devrig. Do not change credential settings or existing remotes.
 
 ## Workflow 2: Inspect or Remove Worktrees
 

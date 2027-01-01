@@ -36,8 +36,8 @@ Maintains `{{REPOS_CATALOG_FILE}}` and produces an **explicit, developer-approve
    .venv/bin/python {{SKILL_DIR}}/scripts/inspect_repo.py "<repo-name-or-path>" --repos-root "{{REPOS_ROOT}}"
    ```
    - If the repository is not found locally, use the known Git URL or ask for an existing local path or a Git URL. Do not guess the URL.
-   - If a clone is needed, show the URL and the destination `{{REPOS_ROOT}}/<repo>` and ask for approval. Do not clone over an existing directory. If the destination is already the right repository, use it; otherwise ask for another path.
-   - After approval, run `git clone -- "<url>" "<destination>"`. Keep the clone for future tasks and inspect it with the same script. If cloning fails, report the Git error and stop onboarding that repository.
+   - If a clone is needed, use the GitHub clone rules below for `github.com`. Show the URL and the destination `{{REPOS_ROOT}}/<repo>` and ask for approval. Do not clone over an existing directory. If the destination is already the right repository, use it; otherwise ask for another path.
+   - After approval, run `git clone -- "<url>" "<destination>"`. Keep the clone for future tasks and inspect it with the same script. If a GitHub clone fails for lack of access, follow the retry rule below. If cloning still fails, report the Git error and stop onboarding that repository.
 
 2. **Read repository documentation & agent instructions:**
    - Read the root `README*` and any agent instruction files listed under `DOCUMENTATION_AND_GUIDANCE_FILES` (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) inside that repository.
@@ -51,6 +51,13 @@ Maintains `{{REPOS_CATALOG_FILE}}` and produces an **explicit, developer-approve
    - Create `{{REPOS_CATALOG_FILE}}` if missing, or update/append the `## <repo-name>` section following `{{SKILL_DIR}}/templates/repos.md`, preserving all other repository entries.
 
 ---
+
+## GitHub clone rules
+
+1. Use the protocol the developer asks for. Otherwise read `git config --global --get devrig.githubCloneProtocol`. Use `ssh` or `https` if set; otherwise start with the known URL. A browser link does not count as a protocol choice.
+2. Build the URL from the known owner and repository: `git@github.com:<owner>/<repo>.git` or `https://github.com/<owner>/<repo>.git`. Before asking to clone, check access with `git ls-remote -- "<url>" HEAD` without login prompts. If access fails, check the other protocol for the same repository. Also do this if an approved clone fails for lack of access and the other protocol was not checked earlier. If neither works, report the access problem and stop.
+3. If the other protocol works, offer a short choice such as `Use SSH once` or `Use SSH and remember it`. The developer can just say `SSH`; do not ask them to type the URL or path. Show the actual URL and destination in the clone approval or retry question. Only clone after approval for that URL.
+4. If the developer asks to remember the choice, save it after a successful clone: `git config --global devrig.githubCloneProtocol ssh` (or `https`). This setting is only for future GitHub clones by devrig. Do not change credential settings or existing remotes.
 
 ## Workflow 3: Direct Catalog Requests from Chat
 
