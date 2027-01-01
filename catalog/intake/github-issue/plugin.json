@@ -1,0 +1,22 @@
+{
+  "id": "github-issue",
+  "shelf": "intake",
+  "name": "GitHub Issue Intake",
+  "version": "0.1.0",
+  "kind": "skill",
+  "summary": "Reads GitHub issues and comments and saves task context in tasks/<slug>/README.md.",
+  "when_to_use": "Load when starting, resuming, or refreshing a task from a GitHub issue link or owner/repo#number.",
+  "agents_note": "A pasted GitHub issue link is enough to start or resume a task. Use the `github-issue` skill for these links and for `owner/repo#number` references. For `#number`, use an explicitly known GitHub repository or ask which repository to use.",
+  "requirements": [
+    {
+      "name": "GitHub CLI (gh) installed",
+      "check": "command -v gh >/dev/null 2>&1",
+      "help": "Install GitHub CLI (for example: brew install gh)"
+    },
+    {
+      "name": "GitHub CLI authentication",
+      "check": "gh auth status --hostname github.com >/dev/null 2>&1",
+      "help": "Sign in with gh auth login --hostname github.com"
+    }
+  ]
+}
