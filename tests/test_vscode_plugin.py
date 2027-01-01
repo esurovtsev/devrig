@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -30,24 +31,47 @@ class VSCodePluginTest(unittest.TestCase):
         self.env = {**os.environ, "DEVRIG_CODE_BIN": str(launcher), "OPEN_LOG": str(self.log)}
 
     def test_opens_each_checkout_in_its_own_window(self) -> None:
-        first = self.root / "service one"
-        second = self.root / "service two"
-        first.mkdir()
+        workspaces_root = self.root / "workspaces"
+        task = workspaces_root / "fix-search"
+        first = task / "service one"
+        second = task / "service two"
+        first.mkdir(parents=True)
         second.mkdir()
 
         subprocess.run(
-            [sys.executable, str(SCRIPT), str(first), str(second), str(first)],
+            [
+                sys.executable, str(SCRIPT), "--workspaces-root", str(workspaces_root),
+                str(first), str(second), str(first),
+            ],
             env=self.env,
             check=True,
             capture_output=True,
         )
 
-        self.assertEqual(
-            self.log.read_text(encoding="utf-8").splitlines(),
-            ["launch", "--new-window", str(first), "launch", "--new-window", str(second)],
+        launches = self.log.read_text(encoding="utf-8").splitlines()
+        expected = []
+        for checkout in (first, second):
+            title = f"fix-search · {checkout.name}"
+            workspace_file = task / ".devrig-vscode" / f"{title}.code-workspace"
+            expected.extend(["launch", "--new-window", str(workspace_file)])
+            workspace = json.loads(workspace_file.read_text(encoding="utf-8"))
+            self.assertEqual(workspace["settings"]["window.title"], title)
+            self.assertEqual(workspace["folders"], [{"path": f"../{checkout.name}"}])
+            self.assertEqual(list(checkout.iterdir()), [])
+        self.assertEqual(launches, expected)
+
+    def test_outside_workspaces_root_opens_as_a_folder(self) -> None:
+        checkout = self.root / "external"
+        checkout.mkdir()
+        subprocess.run(
+            [sys.executable, str(SCRIPT), "--workspaces-root", str(self.root / "workspaces"), str(checkout)],
+            env=self.env,
+            check=True,
+            capture_output=True,
         )
-        self.assertEqual(list(first.iterdir()), [])
-        self.assertEqual(list(second.iterdir()), [])
+        self.assertEqual(
+            self.log.read_text(encoding="utf-8").splitlines(), ["launch", "--new-window", str(checkout)]
+        )
 
     def test_missing_checkout_does_not_open_any_window(self) -> None:
         result = subprocess.run(

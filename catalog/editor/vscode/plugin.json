@@ -2,9 +2,9 @@
   "id": "vscode",
   "shelf": "editor",
   "name": "VS Code Checkout Opener",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "kind": "skill",
-  "summary": "Opens each selected repository checkout in its own VS Code window.",
+  "summary": "Opens each selected repository checkout in its own VS Code window, with the task and repository in the title.",
   "when_to_use": "Load when the developer wants to open prepared task or review checkouts in VS Code.",
   "agents_note": "When opening multiple checkouts, the developer can choose an IDE for each repository. If more than one IDE is available and the choice is unclear, suggest an IDE for each checkout based on its project type and ask once. Send only the checkouts assigned to VS Code to the VS Code skill.",
   "requirements": [

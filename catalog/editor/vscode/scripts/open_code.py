@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -38,8 +39,36 @@ def find_launcher() -> str | None:
     return None
 
 
+def window_target(checkout: Path, workspaces_root: Path | None) -> Path:
+    if workspaces_root is None or not checkout.is_relative_to(workspaces_root):
+        return checkout
+    parts = checkout.relative_to(workspaces_root).parts
+    if len(parts) != 2:
+        return checkout
+
+    slug, repo = parts
+    workspace_dir = checkout.parent / ".devrig-vscode"
+    workspace_dir.mkdir(exist_ok=True)
+    if workspace_dir.is_symlink():
+        raise OSError(f"Workspace directory must not be a symlink: {workspace_dir}")
+    title = f"{slug} · {repo}"
+    workspace_file = workspace_dir / f"{title}.code-workspace"
+    workspace = {
+        "folders": [{"path": f"../{repo}"}],
+        "settings": {"window.title": title},
+    }
+    try:
+        with workspace_file.open("x", encoding="utf-8") as file:
+            file.write(json.dumps(workspace, ensure_ascii=False, indent=2) + "\n")
+    except FileExistsError:
+        if workspace_file.is_symlink() or not workspace_file.is_file():
+            raise OSError(f"Not a workspace file: {workspace_file}") from None
+    return workspace_file
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workspaces-root", type=Path, help="Root of the task and review checkouts")
     parser.add_argument("checkouts", nargs="+", help="Checkout directories to open")
     args = parser.parse_args(argv)
 
@@ -57,10 +86,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
+    workspaces_root = args.workspaces_root.expanduser().resolve() if args.workspaces_root else None
     for checkout in checkouts:
         try:
+            target = window_target(checkout, workspaces_root)
             subprocess.run(
-                [launcher, "--new-window", str(checkout)], capture_output=True, text=True, check=True
+                [launcher, "--new-window", str(target)], capture_output=True, text=True, check=True
             )
         except subprocess.CalledProcessError as error:
             detail = error.stderr.strip() or error.stdout.strip() or f"exit {error.returncode}"

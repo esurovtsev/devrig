@@ -7,7 +7,10 @@ Open each selected repository checkout in its own VS Code window.
 3. Pass only the checkout paths chosen for VS Code, in one call from the devrig root:
 
    ```bash
-   .venv/bin/python "{{SKILL_DIR}}/scripts/open_code.py" "<checkout-path>" ["<another-checkout-path>" ...]
+   .venv/bin/python "{{SKILL_DIR}}/scripts/open_code.py" \
+     --workspaces-root "{{WORKSPACES_ROOT}}" "<checkout-path>" ["<another-checkout-path>" ...]
    ```
+
+   For checkouts under `<workspaces-root>/<slug>/<repo>`, the script gives each window the title `<slug> · <repo>`. It keeps each `.code-workspace` file next to the checkout, outside the repository. Checkouts in other locations open as normal folders.
 
 4. Report which checkouts opened and show any errors. Stop after opening the editor unless the developer already asked for another step.
