@@ -2,7 +2,7 @@
   "id": "repo-catalog",
   "shelf": "workspace",
   "name": "Repository Catalog",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "kind": "skill",
   "summary": "Maintains the repository catalog in repos.md and confirms the exact list of repositories needed for a task.",
   "when_to_use": "Load when selecting repositories for a task, onboarding unknown repositories into repos.md, or refreshing repository metadata and build/test recipes.",

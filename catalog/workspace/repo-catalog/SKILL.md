@@ -35,7 +35,9 @@ Maintains `{{REPOS_CATALOG_FILE}}` and produces an **explicit, developer-approve
    ```bash
    .venv/bin/python {{SKILL_DIR}}/scripts/inspect_repo.py "<repo-name-or-path>" --repos-root "{{REPOS_ROOT}}"
    ```
-   - If the repository is not found locally, ask the developer for its local path or Git URL (for a remote-only URL, inspect a shallow temporary clone `git clone --depth 1 <url> <temp-dir>` without altering existing checkouts).
+   - If the repository is not found locally, use the known Git URL or ask for an existing local path or a Git URL. Do not guess the URL.
+   - If a clone is needed, show the URL and the destination `{{REPOS_ROOT}}/<repo>` and ask for approval. Do not clone over an existing directory. If the destination is already the right repository, use it; otherwise ask for another path.
+   - After approval, run `git clone -- "<url>" "<destination>"`. Keep the clone for future tasks and inspect it with the same script. If cloning fails, report the Git error and stop onboarding that repository.
 
 2. **Read repository documentation & agent instructions:**
    - Read the root `README*` and any agent instruction files listed under `DOCUMENTATION_AND_GUIDANCE_FILES` (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`) inside that repository.

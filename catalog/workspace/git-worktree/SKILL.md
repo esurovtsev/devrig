@@ -1,16 +1,19 @@
 # Git Worktree Checkouts
 
-Prepares isolated, lightweight Git worktrees under `{{WORKSPACES_ROOT}}/<slug>/<repo>/` backed by local repositories in `{{REPOS_ROOT}}/`, leaving your main repository checkouts and uncommitted files untouched.
+Prepares isolated, lightweight Git worktrees under `{{WORKSPACES_ROOT}}/<slug>/<repo>/` backed by local repositories, leaving your main repository checkouts and uncommitted files untouched.
 
 ## Workflow 1: Prepare & Verify Task Worktree(s)
 
 1. **Resolve the task `<slug>` and target repositories:**
    - Check available task/workspace context for the `<slug>` and approved repository list (or ask the developer which repositories to prepare if not yet decided).
    - Keep new branch names at most **35 characters total** and at most **29 characters excluding hyphens** (including any ticket key) so CI/CD certificate and ingress limits are never exceeded.
-   - Locate each base repository locally (from known repository metadata or `{{REPOS_ROOT}}/<repo>`). If a repository does not exist on disk yet, ask before cloning it into `{{REPOS_ROOT}}/<repo>`.
+   - Locate each base repository locally (from known repository metadata or `{{REPOS_ROOT}}/<repo>`). If it is missing, use the known Git URL or ask for an existing local path or a Git URL. Do not guess the URL.
+   - For a missing repository, use `{{REPOS_ROOT}}/<repo>` as the clone destination. If that path is already the right repository, use it. If an unrelated directory is there, ask for another path instead of cloning over it.
 
 2. **Confirm before creating checkouts:**
    - Ensure the developer has approved preparing the checkout(s) (either in their current message or via your previous prompt).
+   - If a clone is needed, show the URL and destination in the same approval request as worktree creation. If checkout creation is already approved, ask only about the clone.
+   - After approval, run `git clone -- "<url>" "<destination>"` and keep the clone for future tasks. Use it as `--base-repo` below. If cloning fails, report the Git error and skip worktree creation for that repository.
 
 3. **Run `worktree.py create` once per repository:**
    ```bash
